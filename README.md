@@ -26,7 +26,7 @@ python3 ~/vpc-robot/device.py                  # ждать команды яд�
 ```
 
 Ядру нужны `API_HOST=0.0.0.0`, `API_TOKEN` и `OLLAMA_MODEL` с vision (например `gemma4:e2b`),
-для `device.py` — ядро с «устройствами» (ветка `devices`).
+для `device.py` — ядро с «устройствами» (`develop` начиная с e4a95dc).
 
 Настройки `device.py` (переменные окружения):
 
