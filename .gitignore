@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+shots/
+.venv/
+wifi-diagnostics/
+*.log
+.env.*
+!.env.example
+*.pem
+*.key
+*.jpg
+*.jpeg
+*.heic
