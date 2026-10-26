@@ -1,7 +1,7 @@
 """Снимок с камеры Pi → ядро virtual-persona-core → ответ персоны.
 
 Запуск на Pi:
-    VPC_CORE_URL=http://<адрес ядра>:8000 VPC_TOKEN=<API_TOKEN ядра> python3 look.py "что ты видишь?"
+    VPC_CORE_URL=http://<имя компьютера>.local:8000 VPC_TOKEN=<API_TOKEN ядра> python3 look.py "что ты видишь?"
 
 Кадр уходит в /api/chat с image_source=camera: его смотрит только локальная
 модель ядра (Ollama), модели персоны достаётся текстовое описание.
@@ -17,6 +17,8 @@ import time
 from pathlib import Path
 
 import requests
+
+from core_addr import core_urls, describe
 
 SHOTS_DIR = Path.home() / "vpc-robot" / "shots"
 
@@ -43,8 +45,9 @@ def ask_core(url: str, token: str, persona: str, question: str, jpeg: bytes) -> 
             "image_source": "camera",
         },
         headers=headers,
-        # Локальная модель смотрит кадр до 2 минут, потом отвечает персона
-        timeout=300,
+        # Не соединилось за 3 с — ядра по этому пути нет. Локальная модель
+        # смотрит кадр до 2 минут, потом отвечает персона
+        timeout=(3, 300),
     )
     if resp.status_code != 200:
         try:
@@ -65,8 +68,9 @@ def main() -> int:
 
     url = os.getenv("VPC_CORE_URL")
     if not url:
-        print("Нет адреса ядра: задайте VPC_CORE_URL, например http://192.168.1.199:8000")
+        print("Нет адреса ядра: задайте VPC_CORE_URL, например http://computer.local:8000")
         return 2
+    urls = core_urls(url)
 
     SHOTS_DIR.mkdir(parents=True, exist_ok=True)
     shot = SHOTS_DIR / time.strftime("%Y%m%d-%H%M%S.jpg")
@@ -75,14 +79,19 @@ def main() -> int:
     print(f"Кадр: {shot} ({shot.stat().st_size // 1024} КБ). Спрашиваю {args.persona}…")
 
     started = time.monotonic()
-    try:
-        answer = ask_core(url, os.getenv("VPC_TOKEN", ""), args.persona,
-                          args.question, shot.read_bytes())
-    except requests.ConnectionError:
-        print(f"Ядро не отвечает по {url}: оно запущено и слушает сеть (API_HOST=0.0.0.0)?")
-        return 1
-    except (requests.Timeout, RuntimeError) as e:
-        print(f"Ошибка: {e}")
+    # Пути по очереди: провод, потом Wi-Fi. Следующий — только если не соединилось
+    for core_url, iface in urls:
+        try:
+            answer = ask_core(core_url, os.getenv("VPC_TOKEN", ""), args.persona,
+                              args.question, shot.read_bytes())
+            break
+        except requests.ConnectionError:  # и ConnectTimeout тоже
+            print(f"Ядро не отвечает по {core_url} {describe(iface)}".rstrip())
+        except (requests.Timeout, RuntimeError) as e:
+            print(f"Ошибка: {e}")
+            return 1
+    else:
+        print("Ядро нигде не ответило: оно запущено и слушает сеть (API_HOST=0.0.0.0)?")
         return 1
 
     print(f"\n{args.persona} ({time.monotonic() - started:.0f} с):")
