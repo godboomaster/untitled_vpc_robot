@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "revision": 7,
+  "kind": "head_calibration_record",
+  "gpio_bcm": 13,
+  "header_pin": 33,
+  "period_us": 20000,
+  "neutral_us": 1500,
+  "min_us": 1400,
+  "max_us": 1600,
+  "angle_degrees_measured": false,
+  "actuator_model": null,
+  "direction_convention_calibrated": true,
+  "head_parameters": {
+    "gpio": 13,
+    "period": 20000,
+    "dutyMin": 1400,
+    "dutyMax": 1600,
+    "minPercent": 0,
+    "maxPercent": 100
+  },
+  "direction_reference": "observer_facing_robot",
+  "direction_mapping_us": {
+    "left": 1400,
+    "centre": 1500,
+    "right": 1600
+  },
+  "hold_position": true,
+  "status": "physical_validation_pending",
+  "limits_basis": "Cable clearance verified at 1425–1575 us. The camera ribbon previously caught at 1600 us. Verify routing before using the endpoints.",
+  "limit_validation": {
+    "sequence_us": null,
+    "software_configuration_validated": true,
+    "physical_motion_tested": false,
+    "angle_degrees_measured": false,
+    "cable_clearance_confirmed": false
+  }
+}

@@ -1,0 +1,14 @@
+[Unit]
+Description=Bounded robot turn and photo (%i)
+ConditionPathExists=%h/vpc-robot/head-calibration.json
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 %h/vpc-robot/head.py --look %i
+ExecStopPost=/usr/bin/python3 %h/vpc-robot/head.py --cleanup %i
+RuntimeMaxSec=6s
+TimeoutStopSec=1s
+KillMode=control-group
+Restart=no
+NoNewPrivileges=true
+UMask=0077

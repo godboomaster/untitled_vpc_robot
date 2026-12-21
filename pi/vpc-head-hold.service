@@ -1,0 +1,21 @@
+[Unit]
+Description=Robot held head position with expiring connection lease
+ConditionPathExists=%h/vpc-robot/head-calibration.json
+PartOf=vpc-robot.service
+After=vpc-robot.service
+Requisite=vpc-robot.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 %h/vpc-robot/head_hold.py
+ExecStopPost=/usr/bin/python3 %h/vpc-robot/head_hold.py --cleanup
+WatchdogSec=8s
+WatchdogSignal=SIGTERM
+NotifyAccess=main
+TimeoutStopSec=2s
+KillMode=control-group
+Restart=no
+SuccessExitStatus=129 130 143
+NoNewPrivileges=true
+UMask=0077
+LimitCORE=0

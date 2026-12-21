@@ -11,7 +11,6 @@
 import argparse
 import base64
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -19,18 +18,9 @@ from pathlib import Path
 import requests
 
 from core_addr import core_urls, describe
+from camera import take_photo
 
 SHOTS_DIR = Path.home() / "vpc-robot" / "shots"
-
-
-def take_photo(path: Path, rotate: int = 0) -> None:
-    # rpicam-still идёт с системой (picamera2 на Lite нет). -t 1500 — камера
-    # успевает подстроить яркость; 1600 по длинной стороне, как камера веба
-    cmd = ["rpicam-still", "-n", "-t", "1500", "--width", "1600", "--height", "1200",
-           "-q", "85", "-o", str(path)]
-    if rotate:
-        cmd += ["--rotation", str(rotate)]
-    subprocess.run(cmd, check=True, capture_output=True, timeout=30)
 
 
 def ask_core(url: str, token: str, persona: str, question: str, jpeg: bytes) -> dict:
